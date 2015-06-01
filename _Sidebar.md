@@ -9,5 +9,5 @@
 * [Common Examples](Getting-Started-Common-Examples)
 
 ### S3 Manager
-* Managed Uploads
-* Managed Downloads
+* [Managed Uploads](S3Manager-Uploader)
+* [Managed Downloads](S3Manager-Downloader)
