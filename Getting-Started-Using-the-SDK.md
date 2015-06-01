@@ -2,10 +2,10 @@
 
 ## Installing with Go
 
-The preferred way to retrieve the latest version of the SDK is using `go get` to download the SDK locally. Simply type the following into a terminal window to install the SDK:
+The preferred way to retrieve the latest version of the SDK is using `go get` to download the SDK locally. Simply type the following into a terminal window to install the SDK, and its dependencies:
 
 ```sh
-go get -u github.com/awslabs/aws-sdk-go
+go get -u github.com/awslabs/aws-sdk-go/...
 ```
 
 ## Importing the SDK
