@@ -158,7 +158,6 @@ import (
 	"os"
 
 	"github.com/awslabs/aws-sdk-go/aws"
-	"github.com/awslabs/aws-sdk-go/service/s3"
 	"github.com/awslabs/aws-sdk-go/service/s3/s3manager"
 )
 
@@ -180,14 +179,12 @@ func main() {
 		writer.Close()
 	}()
 
-    // Upload the compressed file to s3.
-	result, err := s3manager.Upload(s3.New(nil),
-		&s3manager.UploadInput{
-			Body:   reader,
-			Bucket: aws.String("myBucket"),
-			Key:    aws.String("myKey"),
-		},
-		nil)
+	uploader := s3manager.NewUploader(nil)
+	result, err := uploader.Upload(&s3manager.UploadInput{
+		Body:   reader,
+		Bucket: aws.String("myBucket"),
+		Key:    aws.String("myKey"),
+	})
 	if err != nil {
 		log.Fatalln("Failed to upload", err)
 	}
