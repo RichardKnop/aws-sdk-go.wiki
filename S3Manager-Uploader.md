@@ -26,6 +26,10 @@ result, err := uploader.Upload(&s3manager.UploadInput{
 })
 ```
 
+### Body io.Reader vs io.ReadSeeker
+
+The Body field of `s3manager.Upload.Input` is an io.Reader, but also has enhanced functionality for readers which satisfy the io.Seeker interface. 
+
 ## Usage Examples
 
 The following are a examples using the `Uploader` to upload content to S3 in a few scenarios.
