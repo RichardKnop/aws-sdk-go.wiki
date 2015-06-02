@@ -15,7 +15,7 @@ See [s3manager.Uploader](https://godoc.org/github.com/awslabs/aws-sdk-go/service
 
 ## Uploading
 
-Uploading files with the manager is very simple to use, and very similar to using s3.PutObject().
+Uploading files to S3 with the manager is very simple to use, and very similar to using the s3.PutObject() operation.
 
 ```go
 uploader := s3manager.NewUploader(nil)
@@ -31,6 +31,82 @@ result, err := uploader.Upload(&s3manager.UploadInput{
 The following are a examples using the `Uploader` to upload content to S3 in a few scenarios.
 
 ### Upload Folder to S3
+
+Using Go's filepath.Walk the list of files can be recursively gathered, and uploaded to the S3 bucket specified. The key of the S3 Object will be uploaded to bucket name/prefix/file's relative path to localPath.
+
+```go
+package main
+
+import (
+	"log"
+	"os"
+	"path/filepath"
+
+	"github.com/awslabs/aws-sdk-go/aws"
+	"github.com/awslabs/aws-sdk-go/service/s3/s3manager"
+)
+
+var (
+	localPath string
+	bucket    string
+	prefix    string
+)
+
+func init() {
+	if len(os.Args) != 4 {
+		log.Fatalln("Usage:", os.Args[0], "<local path> <bucket> <prefix>")
+	}
+	localPath = os.Args[1]
+	bucket = os.Args[2]
+	prefix = os.Args[3]
+}
+
+func main() {
+	walker := make(fileWalk)
+	go func() {
+    // Gather the files to upload by walking the path recursively.
+		if err := filepath.Walk(localPath, walker.Walk); err != nil {
+			log.Fatalln("Walk failed:", err)
+		}
+		close(walker)
+	}()
+
+  // For each file found walking upload it to S3.
+	uploader := s3manager.NewUploader(nil)
+	for path := range walker {
+		rel, err := filepath.Rel(localPath, path)
+		if err != nil {
+			log.Fatalln("Unable to get relative path:", path, err)
+		}
+		file, err := os.Open(path)
+		if err != nil {
+			log.Println("Failed opening file", path, err)
+			continue
+		}
+		result, err := uploader.Upload(&s3manager.UploadInput{
+			Bucket: &bucket,
+			Key:    aws.String(filepath.Join(prefix, rel)),
+			Body:   file,
+		})
+		if err != nil {
+			log.Fatalln("Failed to upload", path, err)
+		}
+		log.Println("Uploaded", path, result.Location)
+	}
+}
+
+type fileWalk chan string
+
+func (f fileWalk) Walk(path string, info os.FileInfo, err error) error {
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		f <- path
+	}
+	return nil
+}
+```
 
 ### Upload file to S3, Post location to SQS
 
@@ -48,6 +124,9 @@ import (
 	"github.com/awslabs/aws-sdk-go/service/sqs"
 )
 
+// Uploads a file to a specific bucket in S3 with the filename
+// as the Object's key. Once uploaded a message will be sent
+// to a queue.
 func main() {
 	if len(os.Args) != 4 {
 		log.Fatalln("Usage:", os.Args[0], "<bucket> <queue> <file>")
@@ -59,6 +138,7 @@ func main() {
 	}
 	defer file.Close()
 
+  // Upload the file to S3 using the S3 Manager
 	uploader := s3manager.NewUploader(nil)
 	uploadRes, err := uploader.Upload(&s3manager.UploadInput{
 		Bucket: aws.String(os.Args[1]),
@@ -69,6 +149,7 @@ func main() {
 		log.Fatalln("Upload failed:", err)
 	}
 
+  // Get the Queue's URL that the message will be posted to
 	svc := sqs.New(nil)
 	urlRes, err := svc.GetQueueURL(&sqs.GetQueueURLInput{
 		QueueName: aws.String(os.Args[2]),
@@ -77,6 +158,7 @@ func main() {
 		log.Fatalln("GetQueueURL failed:", err)
 	}
 
+  // Send the Message to the Queue
 	_, err = svc.SendMessage(&sqs.SendMessageInput{
 		MessageBody: &uploadRes.Location,
 		QueueURL:    urlRes.QueueURL,
