@@ -1,10 +1,10 @@
 # Managed Uploads
 
-The S3 Manager provides the `Uploader` type to manage uploading files to S3. `Uploader` will automatically determine if the upload can be split into smaller parts and uploaded in parallel. The degree of parallel uploads and size of uploaded parts are fully customizable.
+The S3 Manager provides the `Uploader` to manage uploading files to S3. `Uploader` will automatically determine if the upload can be split into smaller parts and uploaded in parallel. The number of parallel uploads and size of uploaded parts are fully customizable.
 
 The `Uploader` is available via the `github.com/awslabs/aws-sdk-go/service/s3/s3manager` package.
 
-## Input Options (`UploadOptions`)
+## Configuration Options (`UploadOptions`)
 
 The `Uploader` has several configuration options available to drive how the file will be uploaded. The most common of these options is:
 
