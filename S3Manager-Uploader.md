@@ -64,14 +64,14 @@ func init() {
 func main() {
 	walker := make(fileWalk)
 	go func() {
-    // Gather the files to upload by walking the path recursively.
+		// Gather the files to upload by walking the path recursively.
 		if err := filepath.Walk(localPath, walker.Walk); err != nil {
 			log.Fatalln("Walk failed:", err)
 		}
 		close(walker)
 	}()
 
-  // For each file found walking upload it to S3.
+	// For each file found walking upload it to S3.
 	uploader := s3manager.NewUploader(nil)
 	for path := range walker {
 		rel, err := filepath.Rel(localPath, path)
@@ -138,7 +138,7 @@ func main() {
 	}
 	defer file.Close()
 
-  // Upload the file to S3 using the S3 Manager
+	// Upload the file to S3 using the S3 Manager
 	uploader := s3manager.NewUploader(nil)
 	uploadRes, err := uploader.Upload(&s3manager.UploadInput{
 		Bucket: aws.String(os.Args[1]),
@@ -149,7 +149,7 @@ func main() {
 		log.Fatalln("Upload failed:", err)
 	}
 
-  // Get the Queue's URL that the message will be posted to
+	// Get the Queue's URL that the message will be posted to
 	svc := sqs.New(nil)
 	urlRes, err := svc.GetQueueURL(&sqs.GetQueueURLInput{
 		QueueName: aws.String(os.Args[2]),
@@ -158,7 +158,7 @@ func main() {
 		log.Fatalln("GetQueueURL failed:", err)
 	}
 
-  // Send the Message to the Queue
+	// Send the Message to the Queue
 	_, err = svc.SendMessage(&sqs.SendMessageInput{
 		MessageBody: &uploadRes.Location,
 		QueueURL:    urlRes.QueueURL,
