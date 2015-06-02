@@ -17,7 +17,7 @@ result, err := s3Svc.GetObject(&s3.GetObjectInput{...})
 Calling the request version of the operation, <operationName>Request provides a simple way to separate the stages a request is built, signed, and sent. Unlike calling the operation directly the request method will return immediately returning a request and output result. Similar to calling the operation directly the output result is not valid until `req.Send()` returns, and there is no error.
 
 ```go
-result, req := s3Svc.GetObjectRequest(&s3.GetObjectInput{...})
+req, result := s3Svc.GetObjectRequest(&s3.GetObjectInput{...})
 // result is a *s3.GetObjectOutput struct pointer, not populated until req.Send() returns
 // req is a *aws.Request struct pointer. Used to Send request.
 if err := req.Send(); err != nil {
