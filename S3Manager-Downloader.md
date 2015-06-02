@@ -11,7 +11,7 @@ The `Downloader` has configuration options available to drive how the file will 
 * PartSize &mdash; The buffer size in bytes of each downloaded part.
 * Concurrency &mdash; The number of parts to download in parallel.
 
-See [DownloadOptions](https://godoc.org/github.com/awslabs/aws-sdk-go/service/s3/s3manager#DownloadOptions) API for more details.
+See [s3manager.Downloader](https://godoc.org/github.com/awslabs/aws-sdk-go/service/s3/s3manager#Downloader) API for more details.
 
 ## Downloading
 

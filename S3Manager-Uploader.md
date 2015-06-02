@@ -11,23 +11,26 @@ The `Uploader` has several configuration options available to drive how the file
 * PartSize &mdash; The buffer size in bytes of each uploaded part.
 * Concurrency &mdash; The number of parts to upload in parallel.
 
-See [UploadOptions](https://godoc.org/github.com/awslabs/aws-sdk-go/service/s3/s3manager#UploadOptions) API for details on all of this configuration options.
+See [s3manager.Uploader](https://godoc.org/github.com/awslabs/aws-sdk-go/service/s3/s3manager#Uploader) API for more details.
 
 ## Uploading
 
-Uploading with the manager is very simple to use, and very similar to using s3.PutObject().
+Uploading files with the manager is very simple to use, and very similar to using s3.PutObject().
 
 ```go
 uploader := s3manager.NewUploader(nil)
 result, err := uploader.Upload(&s3manager.UploadInput{
- Bucket: &myBucket,
- Key:    &myKey,
+ Bucket: &uploadBucket,
+ Key:    &uploadFileKey,
+ Body:   uploadFile,
 })
 ```
 
 ## Usage Examples
 
-The following are a some sample
+The following are a examples using the `Uploader` to upload content to S3 in a few scenarios.
+
+### Upload Folder to S3
 
 ### Upload file to S3, Post location to SQS
 
