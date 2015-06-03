@@ -2,7 +2,7 @@
 
 ## Supported Services
 
-The SDK currently supports all available AWS services. Each service object in the SDK provides low-level access to every API call in the respective AWS service. The full list of supported services including their operations and parameters are documented in the complete [API reference documentation](https://godoc.org/github.com/awslabs/aws-sdk-go).
+The SDK currently supports all available AWS services. Each service object in the SDK provides low-level access to every API call in the respective AWS service. The full list of supported services including their operations and parameters are documented in the complete [API reference documentation](https://godoc.org/github.com/aws/aws-sdk-go).
 
 ## Constructing a Service
 
@@ -28,7 +28,7 @@ svc.GetObject(&s3.GetObjectInput{
 
 Each service operation will have an associated Input struct and generally an Output struct as well. These structs follow the naming pattern of <operationName>Input and <operationName>Output. Where <operationName> is the operation name.
 
-Note that the full parameter documentation for each method is found in each service page in the complete [API reference documentation](http://godoc.org/github.com/awslabs/aws-sdk-go).
+Note that the full parameter documentation for each method is found in each service page in the complete [API reference documentation](http://godoc.org/github.com/aws/aws-sdk-go).
 
 ## Using Request Results and Errors
 

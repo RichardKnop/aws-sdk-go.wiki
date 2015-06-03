@@ -2,7 +2,7 @@
 
 The S3 Manager provides a downloader to manage downloading objects from S3. `Downloader` will automatically determine if the object can be downloaded in parts parallely. The maximum number of parallel parts being downloaded at once, and size in bytes of each part are fully customizable.
 
-`Downloader` is available via the `github.com/awslabs/aws-sdk-go/service/s3/s3manager` package.
+`Downloader` is available via the `github.com/aws/aws-sdk-go/service/s3/s3manager` package.
 
 ## Configuration Options (`DownloadOptions`)
 
@@ -11,7 +11,7 @@ The S3 Manager provides a downloader to manage downloading objects from S3. `Dow
 * PartSize &mdash; The buffer size in bytes of each downloaded part.
 * Concurrency &mdash; The number of parts to download in parallel.
 
-See [s3manager.Downloader](https://godoc.org/github.com/awslabs/aws-sdk-go/service/s3/s3manager#Downloader) API for more details.
+See [s3manager.Downloader](https://godoc.org/github.com/aws/aws-sdk-go/service/s3/s3manager#Downloader) API for more details.
 
 ## Downloading
 

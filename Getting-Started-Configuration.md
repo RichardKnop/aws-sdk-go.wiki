@@ -19,7 +19,7 @@ By default, you can set global configuration by updating the `aws.DefaultConfig`
 4. `MaxRetries` &mdash; to control the number of retries for a request.
 5. `Logger` &mdash; a io.Writer to write debug information to get logging information about service requests.
 
-More configuration settings can be found in the [API reference documentation](https://godoc.org/github.com/awslabs/aws-sdk-go).
+More configuration settings can be found in the [API reference documentation](https://godoc.org/github.com/aws/aws-sdk-go).
 
 The only things you *need* to use the SDK are credentials and a region. Let's discuss how to set them.
 

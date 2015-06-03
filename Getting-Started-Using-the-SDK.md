@@ -5,7 +5,7 @@
 The preferred way to retrieve the latest version of the SDK is using `go get` to download the SDK. Simply type the following into a terminal window will install the SDK, and its dependencies:
 
 ```sh
-go get -u github.com/awslabs/aws-sdk-go/...
+go get -u github.com/aws/aws-sdk-go/...
 ```
 
 ## Importing the SDK
@@ -13,7 +13,7 @@ go get -u github.com/awslabs/aws-sdk-go/...
 After you have installed the SDK, you can import the AWS package into your Go application. For example, to import the service S3 into your application use:
 
 ```go
-import "github.com/awslabs/aws-sdk-go/service/s3"
+import "github.com/aws/aws-sdk-go/service/s3"
 ```
 
 ## Next Steps

@@ -6,8 +6,8 @@ The common preamble code can be summarized as follows:
 
 ```go
 import (
-    "github.com/awslabs/aws-sdk-go/aws"
-    "github.com/awslabs/aws-sdk-go/service/<service>"
+    "github.com/aws/aws-sdk-go/aws"
+    "github.com/aws/aws-sdk-go/service/<service>"
 )
 
 aws.DefaultConfig.Region = "us-west-2"
@@ -21,8 +21,8 @@ The following example shows basic usage of the SDK:
 // Import the AWS SDK for Go
 import (
     "log"
-    "github.com/awslabs/aws-sdk-go/aws"
-    "github.com/awslabs/aws-sdk-go/aws/s3"
+    "github.com/aws/aws-sdk-go/aws"
+    "github.com/aws/aws-sdk-go/aws/s3"
 )
 
 /**
@@ -157,8 +157,8 @@ import (
 	"log"
 	"os"
 
-	"github.com/awslabs/aws-sdk-go/aws"
-	"github.com/awslabs/aws-sdk-go/service/s3/s3manager"
+	"github.com/aws/aws-sdk-go/aws"
+	"github.com/aws/aws-sdk-go/service/s3/s3manager"
 )
 
 func main() {

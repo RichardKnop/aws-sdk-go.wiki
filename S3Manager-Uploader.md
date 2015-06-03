@@ -2,7 +2,7 @@
 
 The S3 Manager provides an uploader to manage uploading content to S3. `Uploader` will automatically determine if the upload can be split into smaller parts and uploaded in parallel. The number of parallel uploads and size of the uploaded parts are fully customizable.
 
-`Uploader` is available via the `github.com/awslabs/aws-sdk-go/service/s3/s3manager` package.
+`Uploader` is available via the `github.com/aws/aws-sdk-go/service/s3/s3manager` package.
 
 ## Configuration Options (`UploadOptions`)
 
@@ -13,7 +13,7 @@ The S3 Manager provides an uploader to manage uploading content to S3. `Uploader
 
 For systems with high bandwidth connection it may be beneficial to increase the PartSize and Concurrency beyond the defaults. High bandwidth allows more to be sent at once. Experimenting with PartSize and Concurrency configuration values will help find the optimal setup.
 
-See [s3manager.Uploader](https://godoc.org/github.com/awslabs/aws-sdk-go/service/s3/s3manager#Uploader) API for more details.
+See [s3manager.Uploader](https://godoc.org/github.com/aws/aws-sdk-go/service/s3/s3manager#Uploader) API for more details.
 
 ## Uploading
 
@@ -76,8 +76,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/awslabs/aws-sdk-go/aws"
-	"github.com/awslabs/aws-sdk-go/service/s3/s3manager"
+	"github.com/aws/aws-sdk-go/aws"
+	"github.com/aws/aws-sdk-go/service/s3/s3manager"
 )
 
 var (
@@ -153,9 +153,9 @@ import (
 	"log"
 	"os"
 
-	"github.com/awslabs/aws-sdk-go/aws"
-	"github.com/awslabs/aws-sdk-go/service/s3/s3manager"
-	"github.com/awslabs/aws-sdk-go/service/sqs"
+	"github.com/aws/aws-sdk-go/aws"
+	"github.com/aws/aws-sdk-go/service/s3/s3manager"
+	"github.com/aws/aws-sdk-go/service/sqs"
 )
 
 // Uploads a file to a specific bucket in S3 with the filename
