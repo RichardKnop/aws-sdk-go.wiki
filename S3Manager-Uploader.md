@@ -28,7 +28,35 @@ result, err := uploader.Upload(&s3manager.UploadInput{
 
 ### Body io.Reader vs io.ReadSeeker
 
-The Body field of `s3manager.Upload.Input` is an io.Reader, but also has enhanced functionality for readers which satisfy the io.Seeker interface. 
+The Body field of `s3manager.Upload.Input` is an io.Reader, but also will take advantage of readers which satisfy the io.Seeker interface. If a Body is an io.Seeker the uploader does not need to buffer the body contents prior to sending. If the Body is just an io.Reader and not an io.Seeker the bytes of the reader need to be buffered for each part before that part is uploaded.
+
+#### io.ReadSeeker
+
+If Body is an io.ReadSeeker `Uploader` will calculate the expected number of parts prior to uploading the file to S3. If `Uploader` determines that the current `UploadOptions.PartSize` requires more than 10,000 parts to upload the file, it will adjust PartSize to need fewer parts.
+
+#### io.Reader
+
+It is important to note that when Body's reader is not an io.Seeker increasing the `UploadOptions.PartSize` or `UploadOptions.Concurrency` will significantly increase the amount of memory (RAM) needed by the uploader. The amount of memory needed when uploading an io.Reader is approximately PartSize * Concurrency. If PartSize is 100MB and Concurrency is 10, the memory needed will be at least 1GB.
+
+Since a io.Reader Body has not capabilities to determine its size prior to reading the `Uploader` would not know how many possible parts are going to be uploaded. Because of this the `Uploader` may hit the S3 10,000 part upload limit. **If the Uploader uploads more than 10,000 parts the upload will fail and return an error**
+
+### Handling Partial Uploads
+
+If uploading to S3 fails the `Uploader` will automatically cleanup the uploaded parts, using the S3 operation AbortMultipartUpload to delete the object parts. This functionality is configurable via `UploadOptions.LeavePartsOnError`. This is done to ensure failed upload parts do not continue to consume S3 storage space.
+
+If `LeavePartsOnError` is true the `Uploader` will not delete these parts, and you will need to manage the parts. This functionality is useful if you would like to resume failed partial uploads.  To extract the UploadID from the error message returned by `Uploader.Upload` use the following logic:
+
+```go
+result, err := uploader.Upload(&s3manager.UploadInput{...})
+if err != nil {
+  // Handle the request error. Determine if the request error is a
+  // MultiUploadFailure, extract the UploadID, and process the failure
+  if multiErr, ok := err.(s3manager.MultiUploadFailure); ok {
+    uploadID := multiErr.UploadID()
+    // Use the UploadID when resuming
+  }
+}
+```
 
 ## Usage Examples
 
