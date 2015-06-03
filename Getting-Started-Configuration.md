@@ -21,7 +21,7 @@ By default, you can set global configuration by updating the `aws.DefaultConfig`
 
 More configuration settings can be found in the [API reference documentation](https://godoc.org/github.com/awslabs/aws-sdk-go).
 
-The only things you *need* to set in order to use the SDK are credentials and region value. Let's discuss how to do that.
+The only things you *need* to use the SDK are credentials and a region. Let's discuss how to set them.
 
 ### Setting AWS Credentials
 
@@ -32,11 +32,11 @@ Credentials are the most important thing you need to set when using any AWS SDK.
 There are a few ways to load credentials. Here they are, in order of recommendation:
 
 1. Loaded from IAM roles for Amazon EC2 (if running on EC2),
-2. Loaded from the shared credentials file (`~/.aws/credentials`),
+2. Loaded from the Shared Credentials File (`~/.aws/credentials`),
 3. Loaded from environment variables,
 4. Hardcoded in your application
 
-We do not recommend that you hard-code your AWS credentials in your application; however, it is reasonable to temporarily hard-code credential information in small personal scripts or for testing purposes.
+We do not recommend that you hard-code your AWS credentials in your application. Using Shared Credentials File is a simple alternative to hard coding credentials.
 
 See [credentials](Getting-Started-Credentials) for more information about setting up and using specific credential types.
 
@@ -50,7 +50,7 @@ By the default the SDK will use an chain of credential providers using the first
 
 ### Setting the Region
 
-The AWS SDK for Go does not select the region by default. You can choose a region similarly to setting credentials by either loading the environment `AWS_REGION` using:
+The AWS SDK for Go does not select the region by default. You can choose a region similarly to setting credentials either by setting the environment variable `AWS_REGION` or setting Region directly:
 
 ```go
 aws.DefaultConfig.Region = "us-west-2"
@@ -68,11 +68,9 @@ Occasionally, you might want to apply configuration only to one service. For ins
 ec2Svc := ec2.New(&aws.Config{Region: "ap-southeast-2", MaxRetries: 15})
 ```
 
-Note that the constructor takes all of the same configuration data as the `aws.Config` object described above, including credential information.
-
 ## Immutable Configuration Data
 
-Global configuration changes apply to all requests for all *newly* created services. Any newly created service will merge the passed in aws.Config options on top of the global configuration data during initialization. This means that any future updates to the global `aws.Config` object will *not* apply to existing service objects. These services would have to be manually updated with the new configuration data, or recreated using the following command (assuming an existing `s3` service object):
+Global configuration changes apply to all requests for all *newly* created services. Any newly created service will merge the passed in aws.Config options on top of the current global configuration data during initialization. This means that any future updates to the global `aws.Config` object will *not* apply to existing service objects. These services would have to be manually updated with the new configuration data, or recreated using the following command (assuming an existing `s3` service object):
 
 ```go
 s3Svc := s3.New(s3Svc.Config));
