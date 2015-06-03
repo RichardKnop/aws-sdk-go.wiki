@@ -80,7 +80,7 @@ AMAZON_ACCESS_KEY_ID, AMAZON_SECRET_ACCESS_KEY, AMAZON_SESSION_TOKEN (optional)
 
 ### From Hard-Coded In The Application
 
-**We recommend you **__NOT__** hard-code credentials inside an application. Use this method only for small personal scripts or for testing purposes.**
+**We recommend you __NOT__ hard-code credentials inside an application. Use this method only for small personal scripts or for testing purposes.**
 
 You can hard-code credentials by passing the credential information to the configuration object using:
 
