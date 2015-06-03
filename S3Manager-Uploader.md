@@ -1,21 +1,23 @@
 # Managed Uploads
 
-The S3 Manager provides the `Uploader` to manage uploading files to S3. `Uploader` will automatically determine if the upload can be split into smaller parts and uploaded in parallel. The number of parallel uploads and size of uploaded parts are fully customizable.
+The S3 Manager provides an uploader to manage uploading content to S3. `Uploader` will automatically determine if the upload can be split into smaller parts and uploaded in parallel. The number of parallel uploads and size of the uploaded parts are fully customizable.
 
-The `Uploader` is available via the `github.com/awslabs/aws-sdk-go/service/s3/s3manager` package.
+`Uploader` is available via the `github.com/awslabs/aws-sdk-go/service/s3/s3manager` package.
 
 ## Configuration Options (`UploadOptions`)
 
-The `Uploader` has several configuration options available to drive how the file will be uploaded. The most common of these options is:
+`Uploader` has several configuration options available to drive how the file will be uploaded. The most common of these options are:
 
-* PartSize &mdash; The buffer size in bytes of each uploaded part.
+* PartSize &mdash; The buffer size in bytes of each part to be uploaded. With a minimum of 5MB.
 * Concurrency &mdash; The number of parts to upload in parallel.
+
+For systems with high bandwidth connection it may be beneficial to increase the PartSize and Concurrency beyond the defaults. High bandwidth allows more to be sent at once. Experimenting with PartSize and Concurrency configuration values will help find the optimal setup.
 
 See [s3manager.Uploader](https://godoc.org/github.com/awslabs/aws-sdk-go/service/s3/s3manager#Uploader) API for more details.
 
 ## Uploading
 
-Uploading files to S3 with the manager is very simple to use, and very similar to using the s3.PutObject() operation.
+Uploading files to S3 with the manager is very simple, and similar to the s3.PutObject() operation.
 
 ```go
 uploader := s3manager.NewUploader(nil)
@@ -28,23 +30,23 @@ result, err := uploader.Upload(&s3manager.UploadInput{
 
 ### Body io.Reader vs io.ReadSeeker
 
-The Body field of `s3manager.Upload.Input` is an io.Reader, but also will take advantage of readers which satisfy the io.Seeker interface. If a Body is an io.Seeker the uploader does not need to buffer the body contents prior to sending. If the Body is just an io.Reader and not an io.Seeker the bytes of the reader need to be buffered for each part before that part is uploaded.
+The Body field of `s3manager.Upload.Input` is an `io.Reader`, but will take advantage of readers which satisfy the `io.Seeker` interface. If a Body is an `io.Seeker` the uploader does not need to buffer the body contents prior to sending. But, if the Body is just an `io.Reader` and not an `io.Seeker` the bytes of the reader need to be buffered in memory for each part before it is uploaded.
 
 #### io.ReadSeeker
 
-If Body is an io.ReadSeeker `Uploader` will calculate the expected number of parts prior to uploading the file to S3. If `Uploader` determines that the current `UploadOptions.PartSize` requires more than 10,000 parts to upload the file, it will adjust PartSize to need fewer parts.
+If Body is an `io.ReadSeeker` `Uploader` will calculate the expected number of parts prior to uploading the file to S3. If `Uploader` determines that the current `UploadOptions.PartSize` requires more than 10,000 parts to upload the content, it will automatically increase PartSize so fewer parts are needed.
 
 #### io.Reader
 
-It is important to note that when Body's reader is not an io.Seeker increasing the `UploadOptions.PartSize` or `UploadOptions.Concurrency` will significantly increase the amount of memory (RAM) needed by the uploader. The amount of memory needed when uploading an io.Reader is approximately PartSize * Concurrency. If PartSize is 100MB and Concurrency is 10, the memory needed will be at least 1GB.
+It is important to note that when Body's reader is not an `io.Seeker` increasing the `UploadOptions.PartSize` or `UploadOptions.Concurrency` will significantly increase the amount of memory (RAM) needed by the uploader. The amount of memory needed when uploading an `io.Reader` is approximately PartSize * Concurrency. If PartSize is 100MB and Concurrency is 10, the memory needed will be at at least 1GB.
 
-Since a io.Reader Body has not capabilities to determine its size prior to reading the `Uploader` would not know how many possible parts are going to be uploaded. Because of this the `Uploader` may hit the S3 10,000 part upload limit. **If the Uploader uploads more than 10,000 parts the upload will fail and return an error**
+Since an `io.Reader` Body has no capabilities to determine its size prior to reading bytes `Uploader` cannot know how many parts will be required. Because of this, `Uploader` may hit the S3 10,000 part upload limit for large files if PartSize is set too low. **If 10,000 part are uploaded and there are more bytes remaining the upload will stop and return an error**
 
 ### Handling Partial Uploads
 
-If uploading to S3 fails the `Uploader` will automatically cleanup the uploaded parts, using the S3 operation AbortMultipartUpload to delete the object parts. This functionality is configurable via `UploadOptions.LeavePartsOnError`. This is done to ensure failed upload parts do not continue to consume S3 storage space.
+If uploading to S3 fails `Uploader` will automatically cleanup the parts in S3 for this upload using the S3 operation AbortMultipartUpload. This functionality is configurable via `UploadOptions.LeavePartsOnError`. This is done to ensure failed uploads do not continue to consume S3 storage space.
 
-If `LeavePartsOnError` is true the `Uploader` will not delete these parts, and you will need to manage the parts. This functionality is useful if you would like to resume failed partial uploads.  To extract the UploadID from the error message returned by `Uploader.Upload` use the following logic:
+If LeavePartsOnError is true `Uploader` will not delete the parts, and the parts will need to be managed manually. This functionality is useful if to resume partially failed uploads. To extract the UploadID from the error message returned Upload use the following logic:
 
 ```go
 result, err := uploader.Upload(&s3manager.UploadInput{...})
@@ -60,11 +62,11 @@ if err != nil {
 
 ## Usage Examples
 
-The following are a examples using the `Uploader` to upload content to S3 in a few scenarios.
+The following are examples using `Uploader` to upload content to S3 in a few scenarios.
 
 ### Upload Folder to S3
 
-Using Go's filepath.Walk the list of files can be recursively gathered, and uploaded to the S3 bucket specified. The key of the S3 Object will be uploaded to bucket name/prefix/file's relative path to localPath.
+Using path/filepath Walk the list of files is recursively gathered, and uploaded to the S3 bucket specified. The key of the S3 objects will be the prefix pre-pended to the file's relative path to localPath.
 
 ```go
 package main
@@ -142,7 +144,7 @@ func (f fileWalk) Walk(path string, info os.FileInfo, err error) error {
 
 ### Upload file to S3, Post location to SQS
 
-This example highlights the simplicity of using the upload manager to send a file to S3, and post the uploaded file's location as a message into to a SQS queue.
+This example highlights the simplicity of using the upload manager to put a file into S3, and post the uploaded file's location as a message into a SQS queue.
 
 ```go
 package main
