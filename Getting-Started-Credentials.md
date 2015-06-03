@@ -2,7 +2,7 @@
 
 ## Built In Credentials Providers
 
-The SDK currently has four common in credential retrieval methods built in. IAM Roles for EC2 Instances, Shared Credentials File, Environment Variables, or Static Credentials. Additional custom methods of retrieving credentials can also built with the Credentials Providers interface.
+The SDK currently has four common credential retrieval methods built in. IAM Roles for EC2 Instances, Shared Credentials File, Environment Variables, or Static Credentials. Additional custom methods of retrieving credentials can also added with the `credentials.Provider` interface.
 
 ### From IAM Roles for EC2 Instances
 
@@ -80,7 +80,7 @@ AMAZON_ACCESS_KEY_ID, AMAZON_SECRET_ACCESS_KEY, AMAZON_SESSION_TOKEN (optional)
 
 ### From Hard-Coded In The Application
 
-**We recommend you <strong>not</strong> hard-code credentials inside an application. Use this method only for small personal scripts or for testing purposes.**
+**We recommend you **__NOT__** hard-code credentials inside an application. Use this method only for small personal scripts or for testing purposes.**
 
 You can hard-code credentials by passing the credential information to the configuration object using:
 
@@ -90,7 +90,7 @@ aws.DefaultConfig.Credentials = credentials.NewStaticCredentials("akid", "secret
 
 ## Adding Your Own Credentials Providers
 
-The SDK's aws/credentials package has an easy method of building a custom Credentials Provider to receive your application's credentials in a custom way. A custom Provider just needs to satisfy the `credentials.Provider` interface.
+The SDK's aws/credentials package has an easy method of building `credentials.Provider` to retrieve your application's credentials in a custom way. A custom Provider need to satisfy the `credentials.Provider` interface.
 
 ```go
 type Provider interface {
@@ -104,7 +104,7 @@ type Provider interface {
 }
 ```
 
-To use a custom Provider you just need to call credentials.NewCredentials with the Provider passed in. The returned `*credentials.Credentials` object can then be set to the `Credentials` Config field.
+To use a custom Provider use `credentials.NewCredentials()` with the custom Provider as the input parameter. The returned `*credentials.Credentials` object can then be set to the `Credentials` `aws.Config` field.
 
 ```go
 p := &MyProvider{}
