@@ -117,6 +117,7 @@ func main() {
 			log.Println("Failed opening file", path, err)
 			continue
 		}
+		defer file.Close()
 		result, err := uploader.Upload(&s3manager.UploadInput{
 			Bucket: &bucket,
 			Key:    aws.String(filepath.Join(prefix, rel)),
