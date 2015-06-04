@@ -86,6 +86,7 @@ func (d *downloader) downloadToFile(key string) {
 	if err != nil {
 		panic(err)
 	}
+	defer fd.Close()
 
 	// Download the file using the AWS SDK
 	fmt.Printf("Downloading s3://%s/%s to %s...\n", d.bucket, key, file)
