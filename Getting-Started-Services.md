@@ -21,8 +21,8 @@ When calling an operation on a service, you should pass parameters in as option 
 ```go
 svc := s3.New(nil)
 svc.GetObject(&s3.GetObjectInput{
-    Bucket: 'bucketName',
-    Key:    'keyName',
+    Bucket: aws.String("bucketName"),
+    Key:    aws.String("keyName"),
 });
 ```
 
