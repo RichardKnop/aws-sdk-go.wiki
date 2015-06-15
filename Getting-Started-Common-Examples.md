@@ -334,7 +334,7 @@ svc := glacier.New(nil)
 result, err := svc.UploadArchive(&glacier.UploadArchiveInput{
     AccountID: aws.String("-"),
     VaultName: &vaultName,
-    Body:      bytes.NewBuffer(make([]byte, 2 * 1024 * 1024)) // 2 MB buffer
+    Body:      bytes.NewReader(make([]byte, 2 * 1024 * 1024)) // 2 MB buffer
 })
 if err != nil {
     log.Println("Error uploading archive.", err)
