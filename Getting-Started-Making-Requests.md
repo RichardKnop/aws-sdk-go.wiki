@@ -1,6 +1,6 @@
 # Making Requests
 
-In the Go SDK there are two methods of making service operation requests. Calling the operation directly, or calling its `Request` form. Calling the operation directly will address most use cases. <operationName>Request is also useful when pre-signing requests. This is useful if the request will be sent later or when used with a custom concurrency model.
+In the Go SDK there are two methods of making service operation requests. Calling the operation directly, or calling its `Request` form. Calling the operation directly will address most use cases. `<operationName>`Request is also useful when pre-signing requests. This is useful if the request will be sent later or when used with a custom concurrency model.
 
 ## Calling Operations Directly
 
@@ -14,7 +14,7 @@ result, err := s3Svc.GetObject(&s3.GetObjectInput{...})
 
 ## Calling Operations with Request
 
-Calling the request form of the operation, <operationName>Request, provides a simple way to separate the stages a request is built, signed, and sent. Unlike calling the operation directly the Request form of the operation will return immediately returning a request and output result. Similar to calling the operation directly the output result is not valid until `req.Send()` returns, and there is no error.
+Calling the request form of the operation, `<operationName>`Request, provides a simple way to separate the stages a request is built, signed, and sent. Unlike calling the operation directly the Request form of the operation will return immediately returning a request and output result. Similar to calling the operation directly the output result is not valid until `req.Send()` returns, and there is no error.
 
 ```go
 req, result := s3Svc.GetObjectRequest(&s3.GetObjectInput{...})
