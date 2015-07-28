@@ -53,7 +53,7 @@ By the default the SDK will use an chain of credential providers using the first
 The AWS SDK for Go does not select the region by default. You can choose a region similarly to setting credentials either by setting the environment variable `AWS_REGION` or setting Region directly:
 
 ```go
-aws.DefaultConfig.Region = "us-west-2"
+aws.DefaultConfig.Region = aws.String("us-west-2")
 ```
 
 ### Configuring a Proxy
@@ -65,7 +65,7 @@ If you cannot connect to the internet directly, Go's net/http Client provides co
 Occasionally, you might want to apply configuration only to one service. For instance, you want to use multiple EC2 objects in different regions. You can do this by passing configuration data directly to the service object constructor:
 
 ```go
-ec2Svc := ec2.New(&aws.Config{Region: "ap-southeast-2", MaxRetries: 15})
+ec2Svc := ec2.New(&aws.Config{Region: aws.String("ap-southeast-2"), MaxRetries: aws.Int(15)})
 ```
 
 ## Immutable Configuration Data
