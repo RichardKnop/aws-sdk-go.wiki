@@ -10,7 +10,7 @@ import (
     "github.com/aws/aws-sdk-go/service/<service>"
 )
 
-aws.DefaultConfig.Region = "us-west-2"
+aws.DefaultConfig.Region = aws.String("us-west-2")
 ```
 
 ## Basic Usage Example
@@ -34,7 +34,7 @@ import (
  */
 
 // Set your region for future requests.
-aws.DefaultConfig.Region = "us-west-2"
+aws.DefaultConfig.Region = aws.String("us-west-2")
 
 // Create a bucket using bound parameters and put something in it.
 // Make sure to change the bucket name from "myBucket" to something unique.
