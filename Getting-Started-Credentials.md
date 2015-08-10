@@ -16,6 +16,8 @@ By default, the SDK will automatically search the shared credentials file for cr
 
 You may configure credentials for multiple access keys in the same shared configuration file using *profiles*. This is discussed in the last part of this section.
 
+***Note*** The Shared Credentials file (`~/.aws/credentials`) is different than the AWS CLI Config file (`~/aws/config`). The SDK does not support the AWS CLI's Config file.
+
 #### Creating the Shared Credentials File
 
 If you do not already have a shared credentials file, you can create one in your home directory, specifically inside of `~/.aws/credentials`. Create and open the file, and add the following text, filling in the `<YOUR_ACCESS_KEY_ID>` and `<YOUR_SECRET_ACCESS_KEY>` values:
@@ -94,13 +96,13 @@ The SDK's aws/credentials package has an easy method of building `credentials.Pr
 
 ```go
 type Provider interface {
-	// Refresh returns nil error if it successfully retrieved the value.
-	// Error is returned if the value were not obtainable, or empty.
-	Retrieve() (Value, error)
+    // Refresh returns nil error if it successfully retrieved the value.
+    // Error is returned if the value were not obtainable, or empty.
+    Retrieve() (Value, error)
 
-	// IsExpired returns if the credentials are no longer valid, and need
-	// to be retrieved.
-	IsExpired() bool
+    // IsExpired returns if the credentials are no longer valid, and need
+    // to be retrieved.
+    IsExpired() bool
 }
 ```
 
