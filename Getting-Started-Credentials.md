@@ -32,6 +32,8 @@ The `[default]` heading defines credentials for the "default" profile. You can d
 
 Once this file is saved, the SDK will load these credentials without any extra configuration.
 
+The environment variable `AWS_SHARED_CREDENTIALS_FILE` can be used to change the filepath the SDK uses to read the shared credentials file. If `AWS_SHARED_CREDENTIALS_FILE` is not specified the SDK will use the default location of `$HOME/.aws/credentials` on OSX and Linux and `%USERPROFILE%/.aws/credentials` on Windows. 
+
 #### Using Profiles with the SDK
 
 It is possible to have credential information for multiple access keys in the same shared configuration file. You can make use of different credentials through the use of "profiles". Each profile maps to a set of credentials. For example, multiple profiles could be configured like so:
