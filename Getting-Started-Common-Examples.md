@@ -1,16 +1,17 @@
 # SDK Examples
 
-All of these examples assume that the AWS library is required, credentials are loaded via environment variables (`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`), and the region is set via `aws.DefaultConfig.Region = "us-west-2"` or the `AWS_REGION` environment variable.
+All of these examples assume that the AWS library is required, credentials are loaded via environment variables (`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`), and the region is set via `defaults.DefaultConfig.Region = "us-west-2"` or the `AWS_REGION` environment variable.
 
 The common preamble code can be summarized as follows:
 
 ```go
 import (
     "github.com/aws/aws-sdk-go/aws"
+    "github.com/aws/aws-sdk-go/aws/defaults"
     "github.com/aws/aws-sdk-go/service/<service>"
 )
 
-aws.DefaultConfig.Region = aws.String("us-west-2")
+defaults.DefaultConfig.Region = aws.String("us-west-2")
 ```
 
 ## Basic Usage Example
@@ -22,6 +23,7 @@ The following example shows basic usage of the SDK:
 import (
     "log"
     "github.com/aws/aws-sdk-go/aws"
+    "github.com/aws/aws-sdk-go/aws/defaults"
     "github.com/aws/aws-sdk-go/aws/s3"
 )
 
@@ -34,7 +36,7 @@ import (
  */
 
 // Set your region for future requests.
-aws.DefaultConfig.Region = aws.String("us-west-2")
+defaults.DefaultConfig.Region = aws.String("us-west-2")
 
 // Create a bucket using bound parameters and put something in it.
 // Make sure to change the bucket name from "myBucket" to something unique.
@@ -152,44 +154,44 @@ The following example gzips a large file and uploads it to S3 as a stream:
 package main
 
 import (
-	"compress/gzip"
-	"io"
-	"log"
-	"os"
+    "compress/gzip"
+    "io"
+    "log"
+    "os"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/service/s3/s3manager"
+    "github.com/aws/aws-sdk-go/aws"
+    "github.com/aws/aws-sdk-go/service/s3/s3manager"
 )
 
 func main() {
-	file, err := os.Open("upload_file")
-	if err != nil {
-		log.Fatal("Failed to open file", err)
-	}
+    file, err := os.Open("upload_file")
+    if err != nil {
+        log.Fatal("Failed to open file", err)
+    }
 
-	// Note required, but you could zip the file prior to uploading it
-	// using io.Pipe read/writer to stream gzip'ed file contents.
-	reader, writer := io.Pipe()
-	go func() {
-		gw := gzip.NewWriter(writer)
-		io.Copy(gw, file)
+    // Note required, but you could zip the file prior to uploading it
+    // using io.Pipe read/writer to stream gzip'ed file contents.
+    reader, writer := io.Pipe()
+    go func() {
+        gw := gzip.NewWriter(writer)
+        io.Copy(gw, file)
 
-		file.Close()
-		gw.Close()
-		writer.Close()
-	}()
+        file.Close()
+        gw.Close()
+        writer.Close()
+    }()
 
-	uploader := s3manager.NewUploader(nil)
-	result, err := uploader.Upload(&s3manager.UploadInput{
-		Body:   reader,
-		Bucket: aws.String("myBucket"),
-		Key:    aws.String("myKey"),
-	})
-	if err != nil {
-		log.Fatalln("Failed to upload", err)
-	}
+    uploader := s3manager.NewUploader(nil)
+    result, err := uploader.Upload(&s3manager.UploadInput{
+        Body:   reader,
+        Bucket: aws.String("myBucket"),
+        Key:    aws.String("myKey"),
+    })
+    if err != nil {
+        log.Fatalln("Failed to upload", err)
+    }
 
-	log.Println("Successfully uploaded to", result.Location)
+    log.Println("Successfully uploaded to", result.Location)
 }
 ```
 
