@@ -24,7 +24,7 @@ import (
     "log"
     "github.com/aws/aws-sdk-go/aws"
     "github.com/aws/aws-sdk-go/aws/defaults"
-    "github.com/aws/aws-sdk-go/aws/s3"
+    "github.com/aws/aws-sdk-go/service/s3"
 )
 
 /**
