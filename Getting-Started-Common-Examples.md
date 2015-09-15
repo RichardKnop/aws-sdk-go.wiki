@@ -62,7 +62,7 @@ The Amazon EC2 API has two distinct operations for creating instances and attach
 ```go
 svc := ec2.New(nil)
 
-params := &ec2.RunInstances{
+params := &ec2.RunInstancesInput{
     ImageId:      aws.String("ami-1624987f"),
     InstanceType: aws.String("t1.micro"),
     MinCount:     1,
