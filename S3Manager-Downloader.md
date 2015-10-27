@@ -18,7 +18,7 @@ See [s3manager.Downloader](https://godoc.org/github.com/aws/aws-sdk-go/service/s
 Downloading objects from S3 with the manager is very simple, and similar to the `s3.GetObject()` operation.
 
 ```go
-downloader := s3manager.NewDownloader(nil)
+downloader := s3manager.NewDownloader(session.New())
 numBytes, err := downloader.Download(downloadFile,
   &s3.GetObjectInput{
     Bucket: &downloadBucket,
@@ -42,6 +42,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/aws/aws-sdk-go/aws/session"
 	"github.com/aws/aws-sdk-go/service/s3"
 	"github.com/aws/aws-sdk-go/service/s3/s3manager"
 )
@@ -53,10 +54,12 @@ var (
 )
 
 func main() {
-	manager := s3manager.NewDownloader(nil)
+	sess := session.New()
+
+	manager := s3manager.NewDownloader(sess)
 	d := downloader{bucket: Bucket, dir: LocalDirectory, Downloader: manager}
 
-	client := s3.New(nil)
+	client := s3.New(sess)
 	params := &s3.ListObjectsInput{Bucket: &Bucket, Prefix: &Prefix}
 	client.ListObjectsPages(params, d.eachPage)
 }
@@ -94,3 +97,4 @@ func (d *downloader) downloadToFile(key string) {
 	d.Download(fd, params)
 }
 ```
+

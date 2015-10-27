@@ -1,18 +1,6 @@
 # SDK Examples
 
-All of these examples assume that the AWS library is required, credentials are loaded via environment variables (`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`), and the region is set via `defaults.DefaultConfig.Region = "us-west-2"` or the `AWS_REGION` environment variable.
-
-The common preamble code can be summarized as follows:
-
-```go
-import (
-    "github.com/aws/aws-sdk-go/aws"
-    "github.com/aws/aws-sdk-go/aws/defaults"
-    "github.com/aws/aws-sdk-go/service/<service>"
-)
-
-defaults.DefaultConfig.Region = aws.String("us-west-2")
-```
+All of these examples assume that the AWS library is required, credentials are loaded via environment variables (`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`), and the region is set via the `session.Session`'s `aws.Config.Region` value. Creating a new session will automatically look for the AWS Region in the `AWS_REGION` environment variable.
 
 ## Basic Usage Example
 
@@ -23,7 +11,7 @@ The following example shows basic usage of the SDK:
 import (
     "log"
     "github.com/aws/aws-sdk-go/aws"
-    "github.com/aws/aws-sdk-go/aws/defaults"
+	"github.com/aws/aws-sdk-go/aws/session"
     "github.com/aws/aws-sdk-go/service/s3"
 )
 
@@ -33,24 +21,28 @@ import (
  *
  * export AWS_ACCESS_KEY_ID='AKID'
  * export AWS_SECRET_ACCESS_KEY='SECRET'
- */
+**/
 
-// Set your region for future requests.
-defaults.DefaultConfig.Region = aws.String("us-west-2")
+func main() {
+	// Create the session our S3 client will use to make API calls.
+	// The session will use "us-east-1" for AWS requests.
+	sess := session.New(&aws.Config{Region: aws.String("us-east-1")})
 
-// Create a bucket using bound parameters and put something in it.
-// Make sure to change the bucket name from "myBucket" to something unique.
-bucketName := "myBucket"
-svc := s3.New(nil);
-result, err := svc.CreateBucket(&s3.CreateBucketInput{
-    Bucket: &bucketName,
-})
-if err != nil {
-    log.Println(err)
-    return
+	// Create a bucket using bound parameters and put something in it.
+	// Make sure to change the bucket name from "myBucket" to something unique.
+	bucketName := "myBucket"
+
+	svc := s3.New(sess);
+	result, err := svc.CreateBucket(&s3.CreateBucketInput{
+    	Bucket: &bucketName,
+	})
+	if err != nil {
+    	log.Println(err)
+	    return
+	}
+
+	log.Println("Successfully created bucket", bucketName, "in", *result.Location)
 }
-
-log.Println("Successfully created bucket", bucketName, "in", *result.Location)
 ```
 
 ## Amazon Elastic Compute Cloud (Amazon EC2)
@@ -60,7 +52,7 @@ log.Println("Successfully created bucket", bucketName, "in", *result.Location)
 The Amazon EC2 API has two distinct operations for creating instances and attaching tags to instances. In order to create an instance with tags, you can call both of these operations in series. The following example adds a `Name` tag to a new instance, which the Amazon EC2 console recognizes and displays in the Name field of the instance list.
 
 ```go
-svc := ec2.New(nil)
+svc := ec2.New(session.New())
 
 params := &ec2.RunInstancesInput{
     ImageId:      aws.String("ami-1624987f"),
@@ -103,7 +95,7 @@ Note that you can add up to 10 tags to an instance, and they can be all added in
 The following example lists all buckets associated with your AWS account:
 
 ```go
-svc := s3.New(nil)
+svc := s3.New(session.New())
 result,  err := svc.ListBuckets(&s3.ListBucketsInput{})
 if err != nil {
     log.Println("Failed to list buckets", err)
@@ -124,7 +116,7 @@ The following example puts the string `Hello!` inside the object `myKey` of buck
 bucket := "myBucket"
 key := "myKey"
 
-svc := s3.New(nil)
+svc := s3.New(session.New())
 result, err := svc.CreateBucket(&s3.CreateBucketInput{
     Bucket: &bucket,
 })
@@ -181,7 +173,7 @@ func main() {
         writer.Close()
     }()
 
-    uploader := s3manager.NewUploader(nil)
+    uploader := s3manager.NewUploader(session.New())
     result, err := uploader.Upload(&s3manager.UploadInput{
         Body:   reader,
         Bucket: aws.String("myBucket"),
@@ -200,7 +192,7 @@ func main() {
 You can use `io.Copy` on a request object to copy the operation's response stream to a file on disk. This is especially useful when streaming objects to io.Writers like the filesystem. The following example shows how you can stream an object form Amazon S3 directly to a file on disk:
 
 ```go
-svc := s3.New(nil)
+svc := s3.New(session.New())
 result, err := svc.GetObject(&s3.GetObjectInput{
     Bucket: aws.String("myBucket"),
     Key:    aws.String("myKey"),
@@ -227,7 +219,7 @@ A pre-signed URL allows you to give one-off access to other users who may not ha
 To generate a simple pre-signed URL that allows any user to view the contents of a private object in a bucket you own, you can use the following call to
 
 ```go
-svc := s3.New(nil)
+svc := s3.New(session.New())
 req, _ := svc.GetObjectRequest(&s3.GetObjectInput{
     Bucket: &myBucket,
     Key:    &myKey,
@@ -244,7 +236,7 @@ If a Body parameter is passed to the payload of a pre-signed PUT object operatio
 
 
 ```go
-svc := s3.New(nil)
+svc := s3.New(session.New())
 req, _ := svc.PutObjectRequest(&s3.PutObjectInput{
     Bucket: aws.String("myBucket"),
     Key:    aws.String("myKey"),
@@ -258,7 +250,7 @@ log.Println("The URL is:", str, " err:", err)
 You can also omit the Body parameter to generate a URL that allows a user to write any contents to the given object:
 
 ```go
-svc := s3.New(nil)
+svc := s3.New(session.New())
 req, _ := svc.PutObjectRequest(&s3.PutObjectInput{
     Bucket: aws.String("myBucket"),
     Key:    aws.String("myKey"),
@@ -273,7 +265,7 @@ log.Println("The URL is:", str, " err:", err)
 In the example above the pre-signed URL will expire in 15 minutes. The expiration can be controlled with a `time.Duration` parameter to `Presign()`.
 
 ```go
-svc := s3.New(nil)
+svc := s3.New(session.New())
 req, _ := svc.GetObjectRequest(&s3.GetObjectInput{
     Bucket: aws.String("myBucket"),
     Key:    aws.String("myKey"),
@@ -292,7 +284,7 @@ log.Println("The URL is:", str, " err:", err)
 The following example will list all tables in a DynamoDB instance:
 
 ```go
-svc := dynamodb.New(nil)
+svc := dynamodb.New(session.New())
 result, err := svc.ListTables(&dynamodb.ListTablesInput{})
 if err != nil {
     log.Println(err)
@@ -312,7 +304,7 @@ for _, table := range result.Tables {
 The following example creates a vault named "YOUR_VAULT_NAME":
 
 ```go
-svc := glacier.New(nil)
+svc := glacier.New(session.New())
 _, err := svc.CreateVault(&glacier.CreateVaultInput{
     VaultName: aws.String("YOUR_VAULT_NAME"),
 }
@@ -332,7 +324,7 @@ The following example will upload a single reader object as an entire archive. T
 ```go
 vaultName := "YOUR_VAULT_NAME"
 
-svc := glacier.New(nil)
+svc := glacier.New(session.New())
 result, err := svc.UploadArchive(&glacier.UploadArchiveInput{
     AccountID: aws.String("-"),
     VaultName: &vaultName,

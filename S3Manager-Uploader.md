@@ -20,7 +20,7 @@ See [s3manager.Uploader](https://godoc.org/github.com/aws/aws-sdk-go/service/s3/
 Uploading files to S3 with the manager is very simple, and similar to the s3.PutObject() operation.
 
 ```go
-uploader := s3manager.NewUploader(nil)
+uploader := s3manager.NewUploader(session.New())
 result, err := uploader.Upload(&s3manager.UploadInput{
  Bucket: &uploadBucket,
  Key:    &uploadFileKey,
@@ -77,6 +77,7 @@ import (
 	"path/filepath"
 
 	"github.com/aws/aws-sdk-go/aws"
+	"github.com/aws/aws-sdk-go/aws/session"
 	"github.com/aws/aws-sdk-go/service/s3/s3manager"
 )
 
@@ -105,8 +106,10 @@ func main() {
 		close(walker)
 	}()
 
+	sess := session.New()
+
 	// For each file found walking upload it to S3.
-	uploader := s3manager.NewUploader(nil)
+	uploader := s3manager.NewUploader(sess)
 	for path := range walker {
 		rel, err := filepath.Rel(localPath, path)
 		if err != nil {
@@ -155,6 +158,7 @@ import (
 	"os"
 
 	"github.com/aws/aws-sdk-go/aws"
+	"github.com/aws/aws-sdk-go/aws/session"
 	"github.com/aws/aws-sdk-go/service/s3/s3manager"
 	"github.com/aws/aws-sdk-go/service/sqs"
 )
@@ -173,8 +177,10 @@ func main() {
 	}
 	defer file.Close()
 
+	sess := session.New()
+
 	// Upload the file to S3 using the S3 Manager
-	uploader := s3manager.NewUploader(nil)
+	uploader := s3manager.NewUploader(sess)
 	uploadRes, err := uploader.Upload(&s3manager.UploadInput{
 		Bucket: aws.String(os.Args[1]),
 		Key:    aws.String(file.Name()),
@@ -185,7 +191,7 @@ func main() {
 	}
 
 	// Get the Queue's URL that the message will be posted to
-	svc := sqs.New(nil)
+	svc := sqs.New(sess)
 	urlRes, err := svc.GetQueueURL(&sqs.GetQueueURLInput{
 		QueueName: aws.String(os.Args[2]),
 	})
@@ -203,3 +209,4 @@ func main() {
 	}
 }
 ```
+

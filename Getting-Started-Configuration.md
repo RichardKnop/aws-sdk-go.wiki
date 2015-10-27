@@ -4,14 +4,35 @@
 
 Configuration in the SDK can be done two different ways:
 
-1. Global configuration on `defaults.DefaultConfig`, or,
-2. Passing extra configuration to a service's `New(&aws.Config{...})` initialization function.
+1. Creating then modifing a `session.Session`. This configuration will apply too all service clients created with the session.
+2. Passing extra configuration to a service client's constructor. E.g.:`s3.New(sess, &aws.Config{...})`. This configuration will only apply to this specific service client instance.
 
-Setting global configuration with `defaults.DefaultConfig` is often easier to get up and running with, but service level configuration can provide much more control over your requests. Both of these configuration mechanisms are discussed.
+Setting the configuration through the session instance is offten the easiest way to get up and running. But, service client level configuration can provide much more controle over your requests. Both of these configuration methods are discuss below.
 
-## Global Configuration (`defaults.DefaultConfig`)
+## Sessions (`session.Session`)
 
-By default, you can set global configuration by updating the `defaults.DefaultConfig` object with new settings. The most common settings are:
+The SDK uses sessions to provide configuration and request handling settings to service clients. Sessions can be created from the SDK's default configuration settings with `session.New()`. This will create a session instance with the SDK's default Config and request handlers set. From this you can pass the session instance into any service client's constructor to create a new client instance.
+
+
+When creating a session you can also merge additonal custom `aws.Config` configurations into the session instance. This will merge the additional config on top of the SDK's default config. Like the following:
+```go
+// Create a session, setting the region that will be used by all service clients created with this session instance.
+sess := session.New(&aws.Config{Region: "us-west-2"})
+```
+
+In addition to being able to merge `aws.Config` values ontop of the SDK's default configuration you can also modify the session instance's `aws.Config` and `request.Handlers` directly after a session has been created. This is a helpful way to add default request handlers which, will be used by all service clients created with the session instance.
+
+```go
+// Create a session with default configuration, and add request handlers to log every request
+sess := session.New()
+sess.Handlers.Send(func(r *request.Handlers) {
+	logger.Log("Sending request: %s/%s", r.ClientInfo.ServiceName, r.Operation.Name)
+})
+```
+
+## Configuration (`aws.Config`)
+
+The `aws.Config` contains several values you can use to configure how the SDK function. The most common settings are:
 
 1. `Credentials` &mdash; for credential management.
 2. `Region` &mdash; to set the region for requests.
@@ -40,7 +61,7 @@ We do not recommend that you hard-code your AWS credentials in your application.
 
 See [credentials](Getting-Started-Credentials) for more information about setting up and using specific credential types.
 
-##### Default Credentials Selection Order
+#### Default Credentials Selection Order
 
 By the default the SDK will use an chain of credential providers using the first provider in the chain which returns credentials without error. The order the credentials are selected is:
 
@@ -56,22 +77,19 @@ The AWS SDK for Go does not select the region by default. You can choose a regio
 defaults.DefaultConfig.Region = aws.String("us-west-2")
 ```
 
-### Configuring a Proxy
+## Configuring a Proxy
 
 If you cannot connect to the internet directly, Go's net/http Client provides configuration for specifying the proxy the SDK will use. See Go's net/http [RoundTripper](http://golang.org/pkg/net/http/#RoundTripper) for information how to configure the net/http Client to connect through a proxy.
 
 ## Service-Specific Configuration
 
-Occasionally, you might want to apply configuration only to one service. For instance, you want to use multiple EC2 objects in different regions. You can do this by passing configuration data directly to the service object constructor:
+Occasionally, you might want to apply configuration only to one service. For instance, you want to use multiple EC2 clients in different regions. You can do this by passing configuration data directly to the service client constructor:
 
 ```go
-ec2Svc := ec2.New(&aws.Config{Region: aws.String("ap-southeast-2"), MaxRetries: aws.Int(15)})
+ec2Svc := ec2.New(sess, &aws.Config{Region: aws.String("ap-southeast-2"), MaxRetries: aws.Int(15)})
 ```
 
 ## Immutable Configuration Data
 
-Global configuration changes apply to all requests for all *newly* created services. Any newly created service will merge the passed in aws.Config options on top of the current global configuration data during initialization. This means that any future updates to the global `aws.Config` object will *not* apply to existing service objects. These services would have to be manually updated with the new configuration data, or recreated using the following command (assuming an existing `s3` service object):
+Session configuration changes apply to service clients created after the configuration chagnes. All service clients will take a copy of the session's `aws.Config` and `request.Handlers` values. This means that any future updates to the session's `aws.Config` or `request.Handlers` will *not* apply to service clients already created. These service clients would need to be manually updated with the new configuration, or recreated.
 
-```go
-s3Svc := s3.New(s3Svc.Config));
-```

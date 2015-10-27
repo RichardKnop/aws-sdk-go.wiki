@@ -63,7 +63,7 @@ $ AWS_PROFILE=work-stuff application
 It is also possible to explicitly select the profile using the SDK, either by setting `os.Setenv("AWS_PROFILE", profile)` prior to using the SDK, or by selecting the credential provider manually:
 
 ```go
-defaults.DefaultConfig.Credentials = credentials.NewSharedCredentials("", profile);
+sess := session.New(&aws.Config{Credentials: credentials.NewSharedCredentials("", profile)})
 ```
 
 ### From Environment Variables
@@ -89,12 +89,12 @@ AMAZON_ACCESS_KEY_ID, AMAZON_SECRET_ACCESS_KEY, AMAZON_SESSION_TOKEN (optional)
 You can hard-code credentials by passing the credential information to the configuration object using:
 
 ```go
-defaults.DefaultConfig.Credentials = credentials.NewStaticCredentials("akid", "secret", "")
+sess := session.New(&aws.Config{Credentials: credentials.NewStaticCredentials("akid", "secret", "")})
 ```
 
 ## Adding Your Own Credentials Providers
 
-The SDK's aws/credentials package has an easy method of building `credentials.Provider` to retrieve your application's credentials in a custom way. A custom Provider need to satisfy the `credentials.Provider` interface.
+The SDK's aws/credentials package has an easy method of building `credentials.Provider` to retrieve our application's credentials in a custom way. A custom Provider need to satisfy the `credentials.Provider` interface.
 
 ```go
 type Provider interface {
@@ -113,5 +113,6 @@ To use a custom Provider use `credentials.NewCredentials()` with the custom Prov
 ```go
 p := &MyProvider{}
 creds := credentials.NewCredentials(p)
-defaults.DefaultConfig.Credentials = credentials.NewCredentials(p)
+sess := session.New(&aws.Config{Credentials: credentials.NewCredentials(p)})
 ```
+
