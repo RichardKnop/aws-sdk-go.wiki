@@ -76,6 +76,26 @@ if err := req.Send(); err != nil {
 // Process result
 ```
 
+### Handling Operation Response Body
+
+Some of the API operations' response output struct will contain a Body field which is an `io.ReadCloser`. If you are making request with these operations you should always make sure to call Close on the field.
+
+```go
+resp, err := s3svc.GetObject(&s3.GetObjectInput{...})
+if err != nil {
+    // handle error
+    return
+}
+// Make sure to always close the response Body when finished
+defer resp.Body.Close()
+
+decoder := json.NewDecoder(resp.Body)
+if err := decoder.Decode(&myStruct); err != nil {
+    // handle error
+    return
+}
+``` 
+
 ## Concurrently Using Service Clients
 
 You can create goroutines that concurrently use the same service client to send multiple requests. You can use a service client with as many goroutines as you want. However, you cannot concurrently modify the service client's configuration and request handlers. If you do, the service client operations might encounter race conditions. Define service client settings before you concurrently use it.
