@@ -14,33 +14,33 @@ The Amazon EC2 service has an operation for creating instances (`RunInstances`) 
 svc := ec2.New(session.New(&aws.Config{Region: aws.String("us-west-2")}))
 // Specify the details of the instance that you want to create.
 runResult, err := svc.RunInstances(&ec2.RunInstancesInput{
-	// An Amazon Linux AMI ID for t2.micro instances in the us-west-2 region
-	ImageId:      aws.String("ami-e7527ed7"),
-	InstanceType: aws.String("t2.micro"),
-	MinCount:     aws.Int64(1),
-	MaxCount:     aws.Int64(1),
+    // An Amazon Linux AMI ID for t2.micro instances in the us-west-2 region
+    ImageId:      aws.String("ami-e7527ed7"),
+    InstanceType: aws.String("t2.micro"),
+    MinCount:     aws.Int64(1),
+    MaxCount:     aws.Int64(1),
 })
 
 if err != nil {
-	log.Println("Could not create instance", err)
-	return
+    log.Println("Could not create instance", err)
+    return
 }
 
 log.Println("Created instance", *runResult.Instances[0].InstanceId)
 
 // Add tags to the created instance
 _ , errtag := svc.CreateTags(&ec2.CreateTagsInput{
-	Resources: []*string{runResult.Instances[0].InstanceId},
-	Tags: []*ec2.Tag{
-		{
-			Key:   aws.String("Name"),
-			Value: aws.String("MyFirstInstance"),
-		},
-	},
+    Resources: []*string{runResult.Instances[0].InstanceId},
+    Tags: []*ec2.Tag{
+        {
+            Key:   aws.String("Name"),
+            Value: aws.String("MyFirstInstance"),
+        },
+    },
 })
 if errtag != nil {
-	log.Println("Could not create tags for instance", runResult.Instances[0].InstanceId, errtag)
-	return
+    log.Println("Could not create tags for instance", runResult.Instances[0].InstanceId, errtag)
+    return
 }
 
 log.Println("Successfully tagged instance")
@@ -55,17 +55,35 @@ You can add up to 10 tags to an instance. You can add them all in a single `Crea
 The following example uses the Amazon S3 `ListBuckets` operation to list all buckets in your AWS account:
 
 ```go
+bucket := "myBucket"
+key := "TestFile.txt"
+
 svc := s3.New(session.New(&aws.Config{Region: aws.String("us-west-2")}))
-result,  err := svc.ListBuckets(&s3.ListBucketsInput{})
+_, err := svc.CreateBucket(&s3.CreateBucketInput{
+    Bucket: &bucket,
+})
 if err != nil {
-    log.Println("Failed to list buckets", err)
+    log.Println("Failed to create bucket", err)
     return
 }
 
-log.Println("Buckets:")
-for _, bucket := range result.Buckets {
-    log.Printf("%s : %s\n", *bucket.Name, bucket.CreationDate)
+if err = svc.WaitUntilBucketExists(&s3.HeadBucketInput{Bucket: &bucket}); err != nil {
+    log.Printf("Failed to wait for bucket to exist %s, %s\n", bucket, err)
+    return
 }
+
+_, err = svc.PutObject(&s3.PutObjectInput{
+    Body:   strings.NewReader("Hello World!"),
+    Bucket: &bucket,
+    Key:    &key,
+})
+if err != nil {
+    log.Printf("Failed to upload data to %s/%s, %s\n", bucket, key, err)
+    return
+}
+
+log.Printf("Successfully created bucket %s and uploaded data with key %s\n", bucket, key)
+
 ```
 
 ### Create a New Bucket and Object
@@ -106,44 +124,44 @@ The Amazon S3 Upload Manager uploads large files to Amazon S3 in smaller parts, 
 package main
 
 import (
-	"compress/gzip"
-	"io"
-	"log"
-	"os"
+    "compress/gzip"
+    "io"
+    "log"
+    "os"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/aws/session"
-	"github.com/aws/aws-sdk-go/service/s3/s3manager"
+    "github.com/aws/aws-sdk-go/aws"
+    "github.com/aws/aws-sdk-go/aws/session"
+    "github.com/aws/aws-sdk-go/service/s3/s3manager"
 )
 
 func main() {
-	file, err := os.Open("upload_file")
-	if err != nil {
-		log.Fatal("Failed to open file", err)
-	}
+    file, err := os.Open("upload_file")
+    if err != nil {
+        log.Fatal("Failed to open file", err)
+    }
 
-	// Not required, but you could zip the file before uploading it
-	// using io.Pipe read/writer to stream gzip'd file contents.
-	reader, writer := io.Pipe()
-	go func() {
-		gw := gzip.NewWriter(writer)
-		io.Copy(gw, file)
+    // Not required, but you could zip the file before uploading it
+    // using io.Pipe read/writer to stream gzip'd file contents.
+    reader, writer := io.Pipe()
+    go func() {
+        gw := gzip.NewWriter(writer)
+        io.Copy(gw, file)
 
-		file.Close()
-		gw.Close()
-		writer.Close()
-	}()
-	uploader := s3manager.NewUploader(session.New(&aws.Config{Region: aws.String("us-west-2")}))
-	result, err := uploader.Upload(&s3manager.UploadInput{
-		Body:   reader,
-		Bucket: aws.String("myBucket"),
-		Key:    aws.String("myKey"),
-	})
-	if err != nil {
-		log.Fatalln("Failed to upload", err)
-	}
+        file.Close()
+        gw.Close()
+        writer.Close()
+    }()
+    uploader := s3manager.NewUploader(session.New(&aws.Config{Region: aws.String("us-west-2")}))
+    result, err := uploader.Upload(&s3manager.UploadInput{
+        Body:   reader,
+        Bucket: aws.String("myBucket"),
+        Key:    aws.String("myKey"),
+    })
+    if err != nil {
+        log.Fatalln("Failed to upload", err)
+    }
 
-	log.Println("Successfully uploaded to", result.Location)
+    log.Println("Successfully uploaded to", result.Location)
 }
 ```
 
@@ -152,22 +170,24 @@ func main() {
 The Amazon S3 Download Manager makes it easy to download large files in smaller parts, in parallel. The following example uses the Download Manager to write a file from Amazon S3 to disk: 
 
 ```go
-file, err := os.Create("myFile")
+file, err := os.Create("download_file")
 if err != nil {
     log.Fatal("Failed to create file", err)
 }
-if n, err := io.Copy(file, result.Body); err != nil {
-    log.Fatal("Failed to copy object to file", err)
-}
+defer file.Close()
 
 downloader := s3manager.NewDownloader(session.New(&aws.Config{Region: aws.String("us-west-2")}))
 numBytes, err := downloader.Download(file,
-  &s3.GetObjectInput{
-    Bucket: &downloadBucket,
-    Key:    &downloadFileKey,
-})
+    &s3.GetObjectInput{
+        Bucket: aws.String("myBucket"),
+        Key:    aws.String("myKey"),
+    })
+if err != nil {
+    fmt.Println("Failed to download file", err)
+    return
+}
 
-file.Close()
+fmt.Println("Downloaded file", file.Name(), numBytes, "bytes")
 ```
 
 ### Generate a Pre-signed URL for a GetObject Operation
@@ -179,15 +199,15 @@ The following example generates a pre-signed URL that enables you to temporarily
 ```go
 svc := s3.New(session.New(&aws.Config{Region: aws.String("us-west-2")}))
 req, _ := svc.GetObjectRequest(&s3.GetObjectInput{
-    Bucket: &myBucket,
-    Key:    &myKey,
+    Bucket: aws.String("myBucket"),
+    Key:    aws.String("myKey"),
 })
 urlStr, err := req.Presign(15 * time.Minute)
 
 if err != nil {
-	log.Println("Failed to sign request", err)
+    log.Println("Failed to sign request", err)
 }
-	
+
 log.Println("The URL is", urlStr)
 ```
 
@@ -260,9 +280,9 @@ vaultName := "YOUR_VAULT_NAME"
 
 svc := glacier.New(session.New(&aws.Config{Region: aws.String("us-west-2")}))
 result, err := svc.UploadArchive(&glacier.UploadArchiveInput{
-    AccountID: aws.String("-"),
+    AccountId: aws.String("-"),
     VaultName: &vaultName,
-    Body:      bytes.NewReader(make([]byte, 2 * 1024 * 1024)) // 2 MB buffer
+    Body:      bytes.NewReader(make([]byte, 2*1024*1024)), // 2 MB buffer
 })
 if err != nil {
     log.Println("Error uploading archive.", err)
