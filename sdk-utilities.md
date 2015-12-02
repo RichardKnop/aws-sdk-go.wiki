@@ -21,10 +21,9 @@ The following example creates a signed URL that's valid for one hour after it ha
 signer := sign.NewURLSigner(keyID, privKey)
 
 signedURL, err := signer.Sign(rawURL, time.Now().Add(1*time.Hour))
-
 if err != nil {
-	log.Fatalf("Failed to sign url, err: %s\n", err.Error())
-	return
+    log.Fatalf("Failed to sign url, err: %s\n", err.Error())
+    return
 }
 ```
 
@@ -48,7 +47,7 @@ r := Record{
     A2Num:   map[string]int{"a": 1, "b": 2, "c": 3},
 }
 
-...
+//...
 
 svc := dynamodb.New(session.New(&aws.Config{Region: aws.String("us-west-2")}))
 item, err := dynamodbattribute.ConvertToMap(r)
@@ -60,6 +59,7 @@ result, err := svc.PutItem(&dynamodb.PutItemInput{
     Item:      item,
     TableName: aws.String("exampleTable"),
 })
+fmt.Println("Item put to dynamodb", result, err)
 ```
 
 For more information about the converter utility, see the [`dynamodbattribute`](http://docs.aws.amazon.com/sdk-for-go/api/service/dynamodb/dynamodbattribute.html) package in the *AWS SDK for Go API Reference*.
@@ -77,8 +77,8 @@ Then, use the service client to retrieve information from a metadata category li
 ```go
 localip, err := c.GetMetadata("local-ipv4")
 if err != nil {
-	log.Printf("Unable to retrieve the private IP address from the EC2 instance: %s\n", err)
-	return
+    log.Printf("Unable to retrieve the private IP address from the EC2 instance: %s\n", err)
+    return
 }
 ```
 
@@ -91,7 +91,7 @@ There's no instance metadata category that returns only the region of an instanc
 ```go
 region, err := ec2metadata.New(session.New()).Region()
 if err != nil {
-	log.Printf("Unable to retrieve the region from the EC2 instance %v", err)
+    log.Printf("Unable to retrieve the region from the EC2 instance %v\n", err)
 }
 ```
 
@@ -113,9 +113,9 @@ The following example uses the Amazon S3 `Uploader` to upload a file. Using `Upl
 mySession := session.New()
 uploader := s3manager.NewUploader(mySession)
 result, err := uploader.Upload(&s3manager.UploadInput{
- Bucket: &uploadBucket,
- Key:    &uploadFileKey,
- Body:   uploadFile,
+    Bucket: &uploadBucket,
+    Key:    &uploadFileKey,
+    Body:   uploadFile,
 })
 ```
 
@@ -148,7 +148,7 @@ If an upload to Amazon S3 fails, by default, `Uploader` uses the Amazon S3 `Abor
 You can set `LeavePartsOnError` to true so that the `Uploader` doesn't delete successfully uploaded parts, which is useful for resuming partially completed uploads. To operate on uploaded parts, you must get the `UploadID` of the failed upload. The following example demonstrates how to use the `s3manager.MultiUploadFailure` message to get the `UploadID`:
 
 ```go
-u := s3manager.NewUploader(opts)
+u := s3manager.NewUploader(session.New())
 output, err := u.upload(input)
 if err != nil {
     if multierr, ok := err.(s3manager.MultiUploadFailure); ok {
@@ -169,75 +169,75 @@ The following examples use the `path/filepath` package to recursively gather a l
 package main
 
 import (
-	"log"
-	"os"
-	"path/filepath"
+    "log"
+    "os"
+    "path/filepath"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/aws/session"
-	"github.com/aws/aws-sdk-go/service/s3/s3manager"
+    "github.com/aws/aws-sdk-go/aws"
+    "github.com/aws/aws-sdk-go/aws/session"
+    "github.com/aws/aws-sdk-go/service/s3/s3manager"
 )
 
 var (
-	localPath string
-	bucket    string
-	prefix    string
+    localPath string
+    bucket    string
+    prefix    string
 )
 
 func init() {
-	if len(os.Args) != 4 {
-		log.Fatalln("Usage:", os.Args[0], "<local path> <bucket> <prefix>")
-	}
-	localPath = os.Args[1]
-	bucket = os.Args[2]
-	prefix = os.Args[3]
+    if len(os.Args) != 4 {
+        log.Fatalln("Usage:", os.Args[0], "<local path> <bucket> <prefix>")
+    }
+    localPath = os.Args[1]
+    bucket = os.Args[2]
+    prefix = os.Args[3]
 }
 
 func main() {
-	walker := make(fileWalk)
-	go func() {
-		// Gather the files to upload by walking the path recursively.
-		if err := filepath.Walk(localPath, walker.Walk); err != nil {
-			log.Fatalln("Walk failed:", err)
-		}
-		close(walker)
-	}()
+    walker := make(fileWalk)
+    go func() {
+        // Gather the files to upload by walking the path recursively.
+        if err := filepath.Walk(localPath, walker.Walk); err != nil {
+            log.Fatalln("Walk failed:", err)
+        }
+        close(walker)
+    }()
 
-	// For each file found walking upload it to S3.
-	uploader := s3manager.NewUploader(session.New())
-	for path := range walker {
-		rel, err := filepath.Rel(localPath, path)
-		if err != nil {
-			log.Fatalln("Unable to get relative path:", path, err)
-		}
-		file, err := os.Open(path)
-		if err != nil {
-			log.Println("Failed opening file", path, err)
-			continue
-		}
-		defer file.Close()
-		result, err := uploader.Upload(&s3manager.UploadInput{
-			Bucket: &bucket,
-			Key:    aws.String(filepath.Join(prefix, rel)),
-			Body:   file,
-		})
-		if err != nil {
-			log.Fatalln("Failed to upload", path, err)
-		}
-		log.Println("Uploaded", path, result.Location)
-	}
+    // For each file found walking upload it to S3.
+    uploader := s3manager.NewUploader(session.New())
+    for path := range walker {
+        rel, err := filepath.Rel(localPath, path)
+        if err != nil {
+            log.Fatalln("Unable to get relative path:", path, err)
+        }
+        file, err := os.Open(path)
+        if err != nil {
+            log.Println("Failed opening file", path, err)
+            continue
+        }
+        defer file.Close()
+        result, err := uploader.Upload(&s3manager.UploadInput{
+            Bucket: &bucket,
+            Key:    aws.String(filepath.Join(prefix, rel)),
+            Body:   file,
+        })
+        if err != nil {
+            log.Fatalln("Failed to upload", path, err)
+        }
+        log.Println("Uploaded", path, result.Location)
+    }
 }
 
 type fileWalk chan string
 
 func (f fileWalk) Walk(path string, info os.FileInfo, err error) error {
-	if err != nil {
-		return err
-	}
-	if !info.IsDir() {
-		f <- path
-	}
-	return nil
+    if err != nil {
+        return err
+    }
+    if !info.IsDir() {
+        f <- path
+    }
+    return nil
 }
 ```
 
@@ -249,57 +249,57 @@ The following example uploads a file to an Amazon S3 bucket and then sends a not
 package main
 
 import (
-	"log"
-	"os"
+    "log"
+    "os"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/aws/session"
-	"github.com/aws/aws-sdk-go/service/s3/s3manager"
-	"github.com/aws/aws-sdk-go/service/sqs"
+    "github.com/aws/aws-sdk-go/aws"
+    "github.com/aws/aws-sdk-go/aws/session"
+    "github.com/aws/aws-sdk-go/service/s3/s3manager"
+    "github.com/aws/aws-sdk-go/service/sqs"
 )
 
 // Uploads a file to a specific bucket in S3 with the filename
 // as the Object's key. After it's uploaded a message will be sent
 // to a queue.
 func main() {
-	if len(os.Args) != 4 {
-		log.Fatalln("Usage:", os.Args[0], "<bucket> <queue> <file>")
-	}
+    if len(os.Args) != 4 {
+        log.Fatalln("Usage:", os.Args[0], "<bucket> <queue> <file>")
+    }
 
-	file, err := os.Open(os.Args[3])
-	if err != nil {
-		log.Fatal("Open failed:", err)
-	}
-	defer file.Close()
+    file, err := os.Open(os.Args[3])
+    if err != nil {
+        log.Fatal("Open failed:", err)
+    }
+    defer file.Close()
 
-	// Upload the file to S3 using the S3 Manager
-	uploader := s3manager.NewUploader(session.New())
-	uploadRes, err := uploader.Upload(&s3manager.UploadInput{
-		Bucket: aws.String(os.Args[1]),
-		Key:    aws.String(file.Name()),
-		Body:   file,
-	})
-	if err != nil {
-		log.Fatalln("Upload failed:", err)
-	}
+    // Upload the file to S3 using the S3 Manager
+    uploader := s3manager.NewUploader(session.New())
+    uploadRes, err := uploader.Upload(&s3manager.UploadInput{
+        Bucket: aws.String(os.Args[1]),
+        Key:    aws.String(file.Name()),
+        Body:   file,
+    })
+    if err != nil {
+        log.Fatalln("Upload failed:", err)
+    }
 
-	// Get the Queue's URL that the message will be posted to
-	svc := sqs.New(session.New())
-	urlRes, err := svc.GetQueueURL(&sqs.GetQueueURLInput{
-		QueueName: aws.String(os.Args[2]),
-	})
-	if err != nil {
-		log.Fatalln("GetQueueURL failed:", err)
-	}
+    // Get the Queue's URL that the message will be posted to
+    svc := sqs.New(session.New())
+    urlRes, err := svc.GetQueueUrl(&sqs.GetQueueUrlInput{
+        QueueName: aws.String(os.Args[2]),
+    })
+    if err != nil {
+        log.Fatalln("GetQueueURL failed:", err)
+    }
 
-	// Send the Message to the Queue
-	_, err = svc.SendMessage(&sqs.SendMessageInput{
-		MessageBody: &uploadRes.Location,
-		QueueURL:    urlRes.QueueURL,
-	})
-	if err != nil {
-		log.Fatalln("SendMessage failed:", err)
-	}
+    // Send the Message to the Queue
+    _, err = svc.SendMessage(&sqs.SendMessageInput{
+        MessageBody: &uploadRes.Location,
+        QueueUrl:    urlRes.QueueUrl,
+    })
+    if err != nil {
+        log.Fatalln("SendMessage failed:", err)
+    }
 }
 ```
 
@@ -341,60 +341,60 @@ The following example uses pagination to gather a list of objects from an Amazon
 package main
 
 import (
-	"fmt"
-	"os"
-	"path/filepath"
+    "fmt"
+    "os"
+    "path/filepath"
 
-	"github.com/aws/aws-sdk-go/aws/session"
-	"github.com/aws/aws-sdk-go/service/s3"
-	"github.com/aws/aws-sdk-go/service/s3/s3manager"
+    "github.com/aws/aws-sdk-go/aws/session"
+    "github.com/aws/aws-sdk-go/service/s3"
+    "github.com/aws/aws-sdk-go/service/s3/s3manager"
 )
 
 var (
-	Bucket         = "MyBucket" // Download from this bucket
-	Prefix         = "logs/"    // Using this key prefix
-	LocalDirectory = "s3logs"   // Into this directory
+    Bucket         = "MyBucket" // Download from this bucket
+    Prefix         = "logs/"    // Using this key prefix
+    LocalDirectory = "s3logs"   // Into this directory
 )
 
 func main() {
-	manager := s3manager.NewDownloader(session.New())
-	d := downloader{bucket: Bucket, dir: LocalDirectory, Downloader: manager}
+    manager := s3manager.NewDownloader(session.New())
+    d := downloader{bucket: Bucket, dir: LocalDirectory, Downloader: manager}
 
-	client := s3.New(session.New())
-	params := &s3.ListObjectsInput{Bucket: &Bucket, Prefix: &Prefix}
-	client.ListObjectsPages(params, d.eachPage)
+    client := s3.New(session.New())
+    params := &s3.ListObjectsInput{Bucket: &Bucket, Prefix: &Prefix}
+    client.ListObjectsPages(params, d.eachPage)
 }
 
 type downloader struct {
-	*s3manager.Downloader
-	bucket, dir string
+    *s3manager.Downloader
+    bucket, dir string
 }
 
 func (d *downloader) eachPage(page *s3.ListObjectsOutput, more bool) bool {
-	for _, obj := range page.Contents {
-		d.downloadToFile(*obj.Key)
-	}
+    for _, obj := range page.Contents {
+        d.downloadToFile(*obj.Key)
+    }
 
-	return true
+    return true
 }
 
 func (d *downloader) downloadToFile(key string) {
-	// Create the directories in the path
-	file := filepath.Join(d.dir, key)
-	if err := os.MkdirAll(filepath.Dir(file), 0775); err != nil {
-		panic(err)
-	}
+    // Create the directories in the path
+    file := filepath.Join(d.dir, key)
+    if err := os.MkdirAll(filepath.Dir(file), 0775); err != nil {
+        panic(err)
+    }
 
-	// Set up the local file
-	fd, err := os.Create(file)
-	if err != nil {
-		panic(err)
-	}
-	defer fd.Close()
+    // Set up the local file
+    fd, err := os.Create(file)
+    if err != nil {
+        panic(err)
+    }
+    defer fd.Close()
 
-	// Download the file using the AWS SDK
-	fmt.Printf("Downloading s3://%s/%s to %s...\n", d.bucket, key, file)
-	params := &s3.GetObjectInput{Bucket: &d.bucket, Key: &key}
-	d.Download(fd, params)
+    // Download the file using the AWS SDK
+    fmt.Printf("Downloading s3://%s/%s to %s...\n", d.bucket, key, file)
+    params := &s3.GetObjectInput{Bucket: &d.bucket, Key: &key}
+    d.Download(fd, params)
 }
 ```
