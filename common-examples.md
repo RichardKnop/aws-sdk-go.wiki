@@ -55,6 +55,24 @@ You can add up to 10 tags to an instance. You can add them all in a single `Crea
 The following example uses the Amazon S3 `ListBuckets` operation to list all buckets in your AWS account:
 
 ```go
+svc := s3.New(session.New(&aws.Config{Region: aws.String("us-west-2")}))
+result,  err := svc.ListBuckets(&s3.ListBucketsInput{})
+if err != nil {
+    log.Println("Failed to list buckets", err)
+    return
+}
+
+log.Println("Buckets:")
+for _, bucket := range result.Buckets {
+    log.Printf("%s : %s\n", *bucket.Name, bucket.CreationDate)
+}
+```
+
+### Create a New Bucket and Object
+
+ The Amazon S3 `CreateBucket` operation creates a bucket in your account. You must specify a globally unique name for the bucket. The `PutObject` operation creates a file in a bucket. The following example uses these two operations to create a bucket and add to it a text file with the string `Hello World!`:
+
+```go
 bucket := "myBucket"
 key := "TestFile.txt"
 
@@ -83,37 +101,6 @@ if err != nil {
 }
 
 log.Printf("Successfully created bucket %s and uploaded data with key %s\n", bucket, key)
-
-```
-
-### Create a New Bucket and Object
-
- The Amazon S3 `CreateBucket` operation creates a bucket in your account. You must specify a globally unique name for the bucket. The `PutObject` operation creates a file in a bucket. The following example uses these two operations to create a bucket and add to it a text file with the string `Hello World!`:
-
-```go
-bucket := "myBucket"
-key := "TestFile.txt"
-
-svc := s3.New(session.New(&aws.Config{Region: aws.String("us-west-2")}))
-result, err := svc.CreateBucket(&s3.CreateBucketInput{
-    Bucket: &bucket,
-})
-if err != nil {
-    log.Println("Failed to create bucket", err)
-    return
-}
-
-uploadResult, err2 := svc.PutObject(&s3.PutObjectInput{
-    Body:   strings.NewReader("Hello World!"),
-    Bucket: &bucket,
-    Key:    &key,
-})
-if err2 != nil {
-    log.Printf("Failed to upload data to %s/%s, %s\n", bucket, key, err)
-    return
-}
-
-log.Printf("Successfully created bucket %s and uploaded data with key %s\n", bucket, key);
 ```
 
 ### Upload an Arbitrarily Sized Stream with Amazon S3 Upload Manager
