@@ -170,22 +170,27 @@ svc.ListObjectsPages(inputparams, func(page *s3.ListObjectsOutput, lastPage bool
 
 The SDK provides waiters that continuously check for completion of a job. For example, when you send a request to create an S3 bucket, you can use a waiter to check when the bucket has been successfully created. That way, subsequent operations on the bucket are done only after the bucket has been created.
 
-The following example uses a waiter that waits until the `my-bucket` bucket exists:
+The following example uses a waiter that waits until specific instances have stopped:
 
 ```go
-svc := s3.New(session.New())
-	_, err := svc.CreateBucket(&s3.CreateBucketInput{
-	Bucket: aws.String("my-bucket"),
+sess := session.New(aws.NewConfig().WithRegion("us-west-2"))
+// Create an EC2 client.
+ec2client := ec2.New(sess)
+// Specify two instances to stop.
+instanceIDsToStop := aws.StringSlice([]string{"i-12345678", "i-23456789"})
+// Send request to stop instances.
+_, err := ec2client.StopInstances(&ec2.StopInstancesInput{
+  InstanceIds: instanceIDsToStop,
 })
 if err != nil {
-	fmt.Println("Failed to create bucket", err)
-	return
+  panic(err)
 }
-if err := svc.WaitUntilBucketExists(&s3.HeadBucketInput{
-	Bucket: aws.String("my-bucket"),
-}); err != nil {
-	fmt.Println("Failed to wait for bucket", err)
-	return
+// Use a waiter function to wait until the instances are stopped.
+describeInstancesInput := &ec2.DescribeInstancesInput{
+  InstanceIds: instanceIDsToStop,
 }
+if err := ec2client.WaitUntilInstanceStopped(describeInstancesInput); err != nil {
+  panic(err)
+}
+fmt.Println("Instances are stopped.")
 ```
-
