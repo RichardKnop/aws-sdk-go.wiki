@@ -140,9 +140,11 @@ func main() {
     }()
     uploader := s3manager.NewUploader(session.New(&aws.Config{Region: aws.String("us-west-2")}))
     result, err := uploader.Upload(&s3manager.UploadInput{
-        Body:   reader,
-        Bucket: aws.String("myBucket"),
-        Key:    aws.String("myKey"),
+        Body:             reader,
+        Bucket:           aws.String("myBucket"),
+        Key:              aws.String("myKey"),
+        // Required if you are streaming gzip'd contents (see above)
+        ContentEncoding:  aws.String("gzip"),
     })
     if err != nil {
         log.Fatalln("Failed to upload", err)
@@ -154,7 +156,7 @@ func main() {
 
 ### Download a File with the Amazon S3 Download Manager
 
-The Amazon S3 Download Manager makes it easy to download large files in smaller parts, in parallel. The following example uses the Download Manager to write a file from Amazon S3 to disk: 
+The Amazon S3 Download Manager makes it easy to download large files in smaller parts, in parallel. The following example uses the Download Manager to write a file from Amazon S3 to disk:
 
 ```go
 file, err := os.Create("download_file")
